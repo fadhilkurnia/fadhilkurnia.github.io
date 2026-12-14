@@ -1,0 +1,77 @@
+name: Build and deploy site
+
+# Publishes fadhil.id: the hand-written main site at the repo root, plus the
+# Jekyll blog in blog-src/ built fresh into /blogs.
+#
+# Requires Settings -> Pages -> Source to be set to "GitHub Actions".
+
+on:
+  push:
+    branches:
+      - gh-pages
+  # Allows running this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let an in-progress deployment finish instead of cancelling it
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # html-proofer (the Gemfile's test group) is not needed to build
+      BUNDLE_WITHOUT: test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Full history: the blog's lastmod plugin reads each post's git log
+          fetch-depth: 0
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          # The pinned google-protobuf gem ships binaries for Ruby <= 3.2
+          ruby-version: "3.2"
+          bundler-cache: true
+          working-directory: blog-src
+
+      - name: Assemble main site
+        run: |
+          mkdir _site
+          rsync -a \
+            --exclude='.git*' \
+            --exclude='.DS_Store' \
+            --exclude='/_site' \
+            --exclude='/blog-src' \
+            --exclude='/blogs' \
+            ./ _site/
+
+      - name: Build blog
+        working-directory: blog-src
+        run: bundle exec jekyll build --destination ../_site/blogs
+        env:
+          JEKYLL_ENV: production
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

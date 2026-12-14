@@ -1,10 +1,16 @@
 # Chirpy Starter [![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)](https://rubygems.org/gems/jekyll-theme-chirpy) [![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
 
 
-````
-# TLDR: To generate `/blogs/` after updating any article in `/blog-src/_posts/
+## TLDR: publishing a post
 
-sudo bundle exec jekyll b
+Add or edit a Markdown file in `blog-src/_posts/`, commit, and push to `gh-pages`.
+The workflow in `/.github/workflows/deploy.yml` builds this blog into `/blogs`
+and deploys it together with the main site. No local build is needed.
+
+To preview locally (needs Ruby 3.2 and `bundle install`):
+
+````
+bundle exec jekyll serve
 ````
 
 
