@@ -70,7 +70,7 @@ $$
 q_1 + q_2 \geq n + t, \qquad q_1 + q_f \geq n + t, \qquad q_1 + 2q_f > 2n
 $$
 
-In our seven-server example, all three quorum sizes can be five. The full recovery algorithm has a few more details. After checking the highest accepted ballot, it preserves a sole reconstructable candidate, or a uniquely majority-supported reconstructable candidate if there are several. If neither exists, the protocol can start with a fresh proposal. See Appendices D and E of our technical report for the algorithm and proof.
+In our seven-server example, all three quorum sizes can be five. The full recovery algorithm has a few more details. After checking the highest accepted ballot, it preserves a sole reconstructable candidate, or a uniquely majority-supported reconstructable candidate if there are several. If neither exists, the protocol can start with a fresh proposal.
 
 ## Beyond secret sharing
 
